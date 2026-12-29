@@ -1,20 +1,11 @@
-// =========================================================================
-// Practical 4: StarCore-1 — Single-Cycle Processor in Verilog
-// =========================================================================
+// =============================================================================
+// EEE4120F Practical 4: StarCore-1, a single-cycle processor in Verilog
+// Mokhele Malepe and Morena Mofokeng
 //
-// GROUP NUMBER: 21
-//
-// MEMBERS:
-//   - Member 1 Mokhele Malepe
-//   - Member 2 Morena Mofokeng
-
 // File        : GPR.v
-// Description : General Purpose Register File.
-//               8 registers, each 16 bits wide (R0–R7).
-//               Two asynchronous (combinational) read ports.
-//               One synchronous (clocked, positive-edge) write port.
-//
-// Task 2 — Student Implementation Required
+// Description : General purpose register file.
+//               8 registers (R0 to R7), each 16 bits wide, with two asynchronous
+//               read ports and one write port on the rising clock edge.
 // =============================================================================
 
 `timescale 1ns / 1ps
@@ -23,74 +14,36 @@
 module GPR (
     input        clk,
 
-    // --- Write port (synchronous) -------------------------------------------
-    input        reg_write_en,          // Write enable; write occurs on posedge clk
-    input  [2:0] reg_write_dest,        // Destination register address (0–7)
+    // Write port (synchronous)
+    input        reg_write_en,          // Write enable
+    input  [2:0] reg_write_dest,        // Destination register
     input  [15:0] reg_write_data,       // Data to write
 
-    // --- Read port 1 (asynchronous) ------------------------------------------
-    input  [2:0] reg_read_addr_1,       // Source register 1 address (RS1)
-    output [15:0] reg_read_data_1,      // Data from RS1 — available immediately
+    // Read port 1 (asynchronous)
+    input  [2:0] reg_read_addr_1,       // Source register 1 (RS1)
+    output [15:0] reg_read_data_1,
 
-    // --- Read port 2 (asynchronous) ------------------------------------------
-    input  [2:0] reg_read_addr_2,       // Source register 2 address (RS2 / WS for I-type)
-    output [15:0] reg_read_data_2       // Data from RS2 — available immediately
+    // Read port 2 (asynchronous)
+    input  [2:0] reg_read_addr_2,       // Source register 2 (RS2)
+    output [15:0] reg_read_data_2
 );
 
-    // -------------------------------------------------------------------------
-    // TODO: Declare the internal register array.
-    //       You need an array of 8 registers, each 16 bits wide.
-    //
-         reg [15:0] reg_array [7:0];
-    // -------------------------------------------------------------------------
+    reg [15:0] reg_array [7:0];
 
+    // All registers start at zero
+    integer i;
+    initial begin
+        for (i = 0; i < 8; i = i + 1)
+            reg_array[i] <= 16'd0;
+    end
 
-    // -------------------------------------------------------------------------
-    // TODO: Initialise all registers to zero at simulation start.
-    //       Use an initial block with a for loop.
-    //
-           integer i;
-           initial begin
-               for (i = 0; i < 8; i = i + 1)
-                   reg_array[i] <= 16'd0;
-           end
-    // -------------------------------------------------------------------------
+    always @(posedge clk) begin
+        if (reg_write_en)
+            reg_array[reg_write_dest] <= reg_write_data;
+    end
 
-
-    // -------------------------------------------------------------------------
-    // TODO: Implement the synchronous write port.
-    //       Write reg_write_data to reg_array[reg_write_dest] on the rising
-    //       clock edge, but only when reg_write_en is asserted.
-    //
-    //       Use: always @(posedge clk) begin
-    //                if (reg_write_en)
-    //                    reg_array[...] <= ...;
-    //            end
-    //
-    //       IMPORTANT: Use non-blocking assignment (<=) here.
-    //                  This models a real flip-flop-based register.
-
-
-                 always @(posedge clk) begin
-                      if (reg_write_en)
-                          reg_array[reg_write_dest] <= reg_write_data;
-                  end
-    // -------------------------------------------------------------------------
-
-
-    // -------------------------------------------------------------------------
-    // TODO: Implement the two asynchronous read ports.
-    //       Both outputs must be continuous (combinational) assignments.
-    //       They must update immediately whenever the address inputs change.
-    //
-             assign reg_read_data_1 = reg_array[reg_read_addr_1];
-             assign reg_read_data_2 = reg_array[reg_read_addr_2];
-    //
-    //       NOTE: Because reads are asynchronous and the write is synchronous,
-    //       if reg_read_addr_1 == reg_write_dest when reg_write_en is high,
-    //       the read port returns the OLD value (before the write commits).
-    //       Document this write-before-read behaviour in your report.
-    // -------------------------------------------------------------------------
-
+    // Reading a register while it is being written gives the old value until the clock edge
+    assign reg_read_data_1 = reg_array[reg_read_addr_1];
+    assign reg_read_data_2 = reg_array[reg_read_addr_2];
 
 endmodule

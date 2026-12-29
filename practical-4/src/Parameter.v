@@ -1,39 +1,25 @@
-// =========================================================================
-// Practical 4: StarCore-1 — Single-Cycle Processor in Verilog
-// =========================================================================
+// =============================================================================
+// EEE4120F Practical 4: StarCore-1, a single-cycle processor in Verilog
+// Mokhele Malepe and Morena Mofokeng
 //
-// GROUP NUMBER: 21
-//
-// MEMBERS:
-//   - Member 1 Mokhele Malepe
-//   - Member 2 Morena Mofokeng
-
 // File        : Parameter.v
-// Description : Shared compile-time parameters used across all modules.
-//               Include this file at the top of every .v file:
-//                   `include "../src/Parameter.v"
+// Description : Settings shared by every module.
 // =============================================================================
 
 `ifndef PARAMETER_H_
 `define PARAMETER_H_
 
-// ---------------------------------------------------------------------------
 // Memory dimensions
-// ---------------------------------------------------------------------------
-`define COL     16          // Data/instruction word width (bits)
-`define ROW_I   16          // Instruction memory depth (words, 16 x 16-bit)
-`define ROW_D    8          // Data memory depth (words,  8 x 16-bit)
+`define COL     16          // Data and instruction word width (bits)
+`define ROW_I   16          // Instruction memory depth (words)
+`define ROW_D    8          // Data memory depth (words)
 
-// ---------------------------------------------------------------------------
-// Simulation control
-// Increase SIM_TIME if your test program needs more clock cycles to complete.
-// At 10 ns per clock (100 MHz) each #10 is one half-period; 320 ns = 16 cycles.
-// ---------------------------------------------------------------------------
-`define SIM_TIME  #640      // Total simulation time for integration testbench
+// Files, relative to the test folder that the simulations run from
+`define PROG_FILE  "../test/test.prog"
+`define DATA_FILE  "../test/test.data"
 
-// ---------------------------------------------------------------------------
-// Output file for data-memory dump (used in DataMemory.v $fmonitor)
-// ---------------------------------------------------------------------------
-`define DMEM_LOG  "./waves/dmem_log.txt"
+// Length of the full processor simulation.
+// The clock period is 10 ns, so 640 ns is 64 cycles.
+`define SIM_TIME  #640
 
 `endif  // PARAMETER_H_
