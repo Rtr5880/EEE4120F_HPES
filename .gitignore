@@ -1,0 +1,4 @@
+# Files the scripts create
+practical-1/sample_images/
+practical-1/*.mat
+practical-2/*.png

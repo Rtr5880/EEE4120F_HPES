@@ -17,27 +17,20 @@
 % built-in conv2 function (inbuilt_conv2).
 
 function run_analysis()
-    % TODO1:
-    % Load all the sample images from the 'sample_images' folder
-
-    % TODO2:
-    % Define edge detection kernels (Sobel kernel)
-
-    % TODO3:
-    % For each image, perform the following:
-    %   a. Measure execution time of my_conv2
-    %   b. Measure execution time of inbuilt_conv2
-    %   c. Compute speedup ratio
-    %   d. Verify output correctness (compare results)
-    %   e. Store results (image name, time_manual, time_builtin, speedup)
-    %   f. Plot and compare results
-    %   g. Visualise the edge detection results(Optional)
-
-    % Get the images from the sample
+    % Get the images from the sample folder
     image_files = dir('sample_images/*.png');
     if isempty(image_files)
-        error('No JPG images found in sample_images folder. Check extension or path.');
+        error('No PNG images found in the sample_images folder. Run make_sample_images to create some.');
     end
+
+    % Sort from the smallest image to the largest, so the tables and graphs are in order of size
+    num_pixels = zeros(length(image_files), 1);
+    for idx = 1:length(image_files)
+        info = imfinfo(fullfile('sample_images', image_files(idx).name));
+        num_pixels(idx) = info.Width * info.Height;
+    end
+    [~, order] = sort(num_pixels);
+    image_files = image_files(order);
 
     % Define Sobel kernels (Gx and Gy) for edge detection
     sobel_x = [-1  0  1;
@@ -66,9 +59,6 @@ function run_analysis()
             img = rgb2gray(img);
         end
         img = double(img);
-
-        % ======= New Improvement code starts here =====
-        % ======= What is the improvement and why I added it ?? ====
 
         % This section improves the timing accuracy by:
         % 1. Performing multiple runs (num_runs) and averaging execution time.
@@ -142,8 +132,6 @@ function run_analysis()
         max_diff_y = max(abs(manual_y(:) - builtin_y(:)));
         fprintf('  Gy max diff: %e\n', max_diff_y);
 
-         % ======= New Improvement code ends here =====
-
         % Store results for this image
         results{idx, 1} = img_name;
         results{idx, 2} = time_manual_x;
@@ -167,24 +155,24 @@ function run_analysis()
             subplot(2,4,5); imshow(builtin_y, []); title('Built-in Gy');
             subplot(2,4,6); imshow(edge_manual, []); title('Edge Magnitude (Manual)');
             subplot(2,4,7); imshow(edge_builtin, []); title('Edge Mag (Built-in)');
-            sgtitle(img_name);
+            sgtitle(img_name, 'Interpreter', 'none');
         end
     end
 
     % Display summary tables for Gx and Gy
     fprintf('\n\n');
     fprintf('==================== Gx Kernel ====================\n');
-    fprintf('%-20s %-15s %-15s %-10s\n', 'Image', 'Manual Time (s)', 'Built-in Time (s)', 'Speedup');
-    fprintf('%-20s %-15s %-15s %-10s\n', '-----', '----------------', '-----------------', '-------');
+    fprintf('%-20s %-15s %-17s %-10s\n', 'Image', 'Manual Time (s)', 'Built-in Time (s)', 'Speedup');
+    fprintf('%-20s %-15s %-17s %-10s\n', '-----', '---------------', '-----------------', '-------');
     for i = 1:num_images
-        fprintf('%-20s %-15.4f %-15.4f %-10.2f\n', results{i,1}, results{i,2}, results{i,3}, results{i,4});
+        fprintf('%-20s %-15.4f %-17.6f %-10.2f\n', results{i,1}, results{i,2}, results{i,3}, results{i,4});
     end
 
     fprintf('\n==================== Gy Kernel ====================\n');
-    fprintf('%-20s %-15s %-15s %-10s\n', 'Image', 'Manual Time (s)', 'Built-in Time (s)', 'Speedup');
-    fprintf('%-20s %-15s %-15s %-10s\n', '-----', '----------------', '-----------------', '-------');
+    fprintf('%-20s %-15s %-17s %-10s\n', 'Image', 'Manual Time (s)', 'Built-in Time (s)', 'Speedup');
+    fprintf('%-20s %-15s %-17s %-10s\n', '-----', '---------------', '-----------------', '-------');
     for i = 1:num_images
-        fprintf('%-20s %-15.4f %-15.4f %-10.2f\n', results{i,1}, results{i,5}, results{i,6}, results{i,7});
+        fprintf('%-20s %-15.4f %-17.6f %-10.2f\n', results{i,1}, results{i,5}, results{i,6}, results{i,7});
     end
 
     % Plotting for Gx
@@ -195,7 +183,7 @@ function run_analysis()
 
     figure;
     bar([manual_times_x, builtin_times_x]);
-    set(gca, 'XTickLabel', image_names);
+    set(gca, 'XTickLabel', image_names, 'TickLabelInterpreter', 'none');
     xtickangle(45);
     legend('Manual Gx', 'Built-in Gx');
     ylabel('Time (seconds)');
@@ -203,7 +191,7 @@ function run_analysis()
 
     figure;
     bar(speedups_x);
-    set(gca, 'XTickLabel', image_names);
+    set(gca, 'XTickLabel', image_names, 'TickLabelInterpreter', 'none');
     xtickangle(45);
     ylabel('Speedup (Manual / Built-in)');
     title('Speedup Factor for Gx Kernel');
@@ -215,7 +203,7 @@ function run_analysis()
 
     figure;
     bar([manual_times_y, builtin_times_y]);
-    set(gca, 'XTickLabel', image_names);
+    set(gca, 'XTickLabel', image_names, 'TickLabelInterpreter', 'none');
     xtickangle(45);
     legend('Manual Gy', 'Built-in Gy');
     ylabel('Time (seconds)');
@@ -223,7 +211,7 @@ function run_analysis()
 
     figure;
     bar(speedups_y);
-    set(gca, 'XTickLabel', image_names);
+    set(gca, 'XTickLabel', image_names, 'TickLabelInterpreter', 'none');
     xtickangle(45);
     ylabel('Speedup (Manual / Built-in)');
     title('Speedup Factor for Gy Kernel');
@@ -240,11 +228,10 @@ end
 %  PART 1: Manual 2D Convolution Implementation (Local Function)
 %  ========================================================================
 %
-% REQUIREMENT: You may NOT use built-in convolution functions (conv2, imfilter, etc.)
-
-% TODO: Implement manual 2D convolution using Sobel Operator(Gx and Gy)
+% Does not use built-in convolution functions (conv2, imfilter, etc.)
+%
 % output - Convolved image result (grayscale)
-function output = my_conv2(image, kernel, mode) %Add necessary input arguments
+function output = my_conv2(image, kernel, mode)
 % my_conv2 manual 2D convolution using nested loops
 
 % Set default mode
@@ -320,12 +307,9 @@ end
 %% ========================================================================
 %  PART 2: Built-in 2D Convolution Implementation (Local Function)
 %  ========================================================================
-%   
-% REQUIREMENT: You MUST use the built-in conv2 function
-
-% TODO: Use conv2 to perform 2D convolution
+%
 % output - Convolved image result (grayscale)
-function output = inbuilt_conv2(image, kernel, mode) %Add necessary input arguments
+function output = inbuilt_conv2(image, kernel, mode)
 
 % Set default mode to 'same'
 if nargin < 3
