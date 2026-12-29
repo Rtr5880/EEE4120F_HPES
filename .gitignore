@@ -2,3 +2,8 @@
 practical-1/sample_images/
 practical-1/*.mat
 practical-2/*.png
+
+# Files the Practical 3 and 4 builds create
+practical-3/build/
+practical-4/build/
+practical-4/waves/

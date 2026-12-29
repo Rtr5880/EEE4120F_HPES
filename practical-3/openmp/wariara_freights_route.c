@@ -2,11 +2,9 @@
 // Practical 3: Minimum Energy Consumption Freight Route Optimization
 // =========================================================================
 //
-// GROUP NUMBER:
-//
 // MEMBERS:
 //   - Morena Mofokeng
-//   -  Mokhele Malepe
+//   - Mokhele Malepe
 //
 // =========================================================================
 //  PART 1: Minimum Energy Consumption Freight Route Optimization using OpenMP
@@ -138,6 +136,17 @@ void solve_sequential()
 }
 
 // ============================================================================
+// Reads the shared best cost safely while other threads may be changing it
+// ============================================================================
+static inline int current_best()
+{
+    int cost;
+    #pragma omp atomic read
+    cost = best_cost;
+    return cost;
+}
+
+// ============================================================================
 // Task function for OpenMP
 // ============================================================================
 void dfs_task(int level, int cur_city, int cur_cost, int visited[], int path[])
@@ -150,6 +159,7 @@ void dfs_task(int level, int cur_city, int cur_cost, int visited[], int path[])
         {
             if (cur_cost < best_cost)
             {
+                #pragma omp atomic write
                 best_cost = cur_cost;
                 memcpy(best_path, path, n * sizeof(int));
             }
@@ -162,7 +172,7 @@ void dfs_task(int level, int cur_city, int cur_cost, int visited[], int path[])
         if (!visited[next])
         {
             int new_cost = cur_cost + adj[cur_city][next];
-            if (new_cost >= best_cost) continue;
+            if (new_cost >= current_best()) continue;   // prune
             visited[next] = 1;
             path[level] = next;
             dfs_task(level + 1, next, new_cost, visited, path);
@@ -173,8 +183,6 @@ void dfs_task(int level, int cur_city, int cur_cost, int visited[], int path[])
 
 void solve_parallel()
 {
-    omp_set_num_threads(procs);
-
     // Initial bound using greedy (stores route in best_path)
     best_cost = greedy_path_and_cost();
 
@@ -185,7 +193,7 @@ void solve_parallel()
             for (int next = 1; next < n; next++)
             {
                 int new_cost = adj[0][next];
-                if (new_cost >= best_cost) continue;
+                if (new_cost >= current_best()) continue;
                 #pragma omp task firstprivate(next, new_cost) default(shared)
                 {
                     int local_visited[MAX_N] = {0};
@@ -309,10 +317,22 @@ int main(int argc, char **argv)
 
     if (!success_flag) return 1;
 
+    // Start the threads now, so that this counts as setup and not as search time
+    int threads = 1;
+    omp_set_num_threads(procs);
+    if (procs > 1)
+    {
+        #pragma omp parallel
+        {
+            #pragma omp single
+            threads = omp_get_num_threads();
+        }
+    }
+
     t_init_end = gettime();
     Tinit = t_init_end - t_init_start;
 
-    printf("Running with %d threads on a graph with %d nodes\n", procs, n);
+    printf("Running with %d threads on a graph with %d nodes\n", threads, n);
 
     // Solve
     t_comp_start = gettime();

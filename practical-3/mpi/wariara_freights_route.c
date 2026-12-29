@@ -2,12 +2,10 @@
 // Practical 3: Minimum Energy Consumption Freight Route Optimization
 // =========================================================================
 //
-// GROUP NUMBER:
-//
 // MEMBERS:
-//    - Morena Mofokeng
-//   -  Mokhele Malepe
-
+//   - Morena Mofokeng
+//   - Mokhele Malepe
+//
 // ========================================================================
 //  PART 2: Minimum Energy Consumption Freight Route Optimization using MPI
 // =========================================================================
@@ -332,10 +330,7 @@ int main(int argc, char **argv)
     MPI_Allreduce(MPI_IN_PLACE, &owner_rank, 1, MPI_INT, MPI_MIN, MPI_COMM_WORLD);
 
     // Owner broadcasts its best_path
-    if (rank == owner_rank)
-        MPI_Bcast(best_path, n, MPI_INT, owner_rank, MPI_COMM_WORLD);
-    else
-        MPI_Bcast(best_path, n, MPI_INT, owner_rank, MPI_COMM_WORLD);
+    MPI_Bcast(best_path, n, MPI_INT, owner_rank, MPI_COMM_WORLD);
 
     best_cost = global_best_cost;
 
