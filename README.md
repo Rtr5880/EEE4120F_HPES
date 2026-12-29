@@ -15,7 +15,7 @@ Practicals for the EEE4120F High Performance Embedded Systems course at the Univ
 | [3: Route optimisation](practical-3/README.md) | Finds the route that uses the least energy, with threads and with separate processes | Up to 3.06 times faster with 4 processes | C, OpenMP, MPI |
 | [4: StarCore-1 processor](practical-4/README.md) | A 16-bit processor that finishes one instruction in every clock cycle | All module and full-program tests passed | Verilog, Icarus Verilog, GTKWave |
 
-Practicals 1 and 2 include the code. Practicals 3 and 4 have the method and results only.
+Each practical has its own page with the details, results and code.
 
 For the course project, StarCore-1 was extended to run encrypted programs. That has its own repository: [starcore-secure-boot](https://github.com/Rtr5880/starcore-secure-boot).
 
@@ -25,6 +25,7 @@ For the course project, StarCore-1 was extended to run encrypted programs. That 
 - **Parallel code has a cost.** Starting workers, sending data and sharing results all take time, so small problems can end up slower.
 - **More cores give less and less.** In Practical 2, average efficiency fell from 58% with two workers to 37% with four.
 - **Uneven work limits the speedup.** Some rows or routes take much longer than others, which leaves some cores waiting.
+- **Check what the timer includes.** In Practical 3, OpenMP looked much slower than it was because its threads were started inside the timed section.
 
 ## Skills covered
 
@@ -35,7 +36,14 @@ For the course project, StarCore-1 was extended to run encrypted programs. That 
 
 ## Running the code
 
-Practicals 1 and 2 need MATLAB R2020b or later, and Practical 2 also needs the Parallel Computing Toolbox. Open the practical's folder in MATLAB and follow the steps on its page.
+| Practical | What you need | How to run it |
+| --- | --- | --- |
+| 1 | MATLAB R2020b or later | `make_sample_images`, then `run_analysis` |
+| 2 | MATLAB R2020b or later, with the Parallel Computing Toolbox | `run_analysis` |
+| 3 | GCC and an MPI library | `make`, then `make run-openmp P=4` or `make run-mpi P=4` |
+| 4 | Icarus Verilog and Make | `make all` |
+
+Run the commands from inside the practical's folder. Each page has the full steps.
 
 ## Team
 

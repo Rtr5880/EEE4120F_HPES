@@ -2,9 +2,7 @@
 
 An electric truck starts at a hub and has to visit every client once, using as little energy as possible. This practical finds the best route with a search program in C, parallelised in two ways: with OpenMP, where threads share memory, and with MPI, where separate processes send each other messages.
 
-With 10 cities and four processes, MPI was 3.06 times faster than one process. OpenMP reached 1.35 times with four threads.
-
-This page covers the method and results. The source code isn't in this repository.
+With 10 cities and four processes, MPI was 3.06 times faster than one process. OpenMP reached 1.35 times with four threads, although its times also included starting the threads.
 
 ## How it works
 
@@ -28,7 +26,7 @@ The first choice after the hub splits the search into separate parts, which can 
 
 Both programs found the same lowest cost for each set of cities, however many threads or processes they used. For example, it was 105 for 4 cities, 155 for 8, 171 for 9 and 207 for 10.
 
-The times below cover only the search, in microseconds.
+The times below are for the search, in microseconds, on a computer with four hardware threads.
 
 ### OpenMP
 
@@ -59,11 +57,59 @@ The times below cover only the search, in microseconds.
 ## What the results show
 
 - **Parallel code needs enough work.** Below 8 cities, the whole search takes less time than starting the threads or sending the messages.
-- **OpenMP lost time to managing tasks.** Creating them and protecting the shared best route cost more than it saved, except with 10 cities.
-- **MPI scaled better.** Its processes work alone during the search and only communicate at the start and end.
-- **MPI was also faster overall.** With 10 cities, its best time was 337 microseconds, compared with 542 for OpenMP.
+- **MPI scaled well.** Its processes work alone during the search and only communicate at the start and end. With 10 cities, its best time was 337 microseconds.
+- **OpenMP looks slower than it is.** Its search time included starting the threads, which takes longer than the search itself for small problems. MPI's processes were already running when its timer started, so the two tables aren't a fair comparison.
 - **The work isn't shared evenly.** Some first cities are ruled out almost immediately and others need a long search, so some threads or processes finish early.
 - **These runs are very short.** The longest took about 1 millisecond, so small delays affect them. That may explain why two MPI processes appear slightly more than twice as fast with 10 cities.
+
+### Fixing the OpenMP timing
+
+The OpenMP program now starts its threads during setup, so only the search is timed. This was tested on a different computer with two cores, using the median of 300 runs:
+
+| Cities | 1 thread | 2 threads, before | 2 threads, after |
+| ---: | ---: | ---: | ---: |
+| 4 | 1 | 127 | 30 |
+| 10 | 308 | 312 | 207 |
+
+With 10 cities, two threads went from no gain at all to about 1.5 times faster. The four-thread results above haven't been measured again.
+
+## Run it
+
+You need Linux or WSL with GCC and an MPI library. On Ubuntu:
+
+```bash
+sudo apt install build-essential openmpi-bin libopenmpi-dev
+```
+
+Then, in this folder:
+
+```bash
+make
+make run-openmp P=4
+make run-mpi P=4
+```
+
+`P` is the number of threads or processes. Both commands use the 10-city example in `inputs`, where the lowest cost is 143. To use another file, add `INPUT=inputs/cities4.txt`.
+
+The programs can also be run directly:
+
+```bash
+./build/route_openmp -p 4 -i inputs/cities10.txt -o result.txt
+mpirun -np 4 ./build/route_mpi -i inputs/cities10.txt -o result.txt
+```
+
+An input file starts with the number of cities, up to 10. Each line after that gives the energy from the next city to all the earlier ones:
+
+```text
+4
+12
+30 25
+18 40 22
+```
+
+Here, going between cities 1 and 2 costs 12, and between cities 3 and 4 costs 22. City 1 is the hub. The course files used for the results above aren't included.
+
+Both programs were also checked on 60 random problems with 1 to 10 cities, against a separate solver, and always found the lowest cost.
 
 ## Possible improvements
 

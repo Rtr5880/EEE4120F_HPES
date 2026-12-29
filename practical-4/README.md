@@ -6,7 +6,7 @@ A 16-bit processor designed in Verilog and tested in simulation with Icarus Veri
 
 *The first pass through the test program in GTKWave, showing each instruction and its result.*
 
-This page covers the design and results. The code from this practical isn't in this repository, but [starcore-secure-boot](https://github.com/Rtr5880/starcore-secure-boot) has a later version of the processor with its full source and tests. That was a separate group project, which added encrypted programs.
+The course project later extended this processor to run encrypted programs. That version is in [starcore-secure-boot](https://github.com/Rtr5880/starcore-secure-boot).
 
 ## Design
 
@@ -57,7 +57,17 @@ Instructions and data are kept in separate memories, known as a Harvard architec
 
 ## Testing
 
-Each module had its own testbench with automatic pass or fail checks. After those passed, a final testbench ran a complete program on the whole processor.
+Each module has its own testbench with automatic pass or fail checks, and a final testbench runs a complete program on the whole processor. All 144 checks pass.
+
+| Testbench | Checks |
+| --- | ---: |
+| ALU | 27 |
+| Registers | 13 |
+| Instruction memory | 15 |
+| Data memory | 26 |
+| ALU control | 42 |
+| Control unit | 15 |
+| Full processor | 6 |
 
 The first pass through that program, with 1 and 2 at the start of data memory:
 
@@ -75,7 +85,33 @@ The first pass through that program, with 1 and 2 at the start of data memory:
 | `0012` | `B041` | `BEQ R0, R1, 1` | Equal, so it skips address `0014` |
 | `0016` | `D000` | `JMP 0` | Goes back to the start |
 
-The program then repeats until the simulation ends. All six final checks passed, with R0 = `0002`, R1 = `0003`, R2 = `FFFF`, R3 = `0000`, memory word 2 = `0003` and memory word 3 = `0005`.
+Address `0014` holds `BNE R0, R1, 0`, which runs from the second pass onwards, when R0 and R1 are no longer equal.
+
+The program repeats until the simulation ends after 64 clock cycles, with R0 = `0002`, R1 = `0003`, R2 = `FFFF`, R3 = `0000`, memory word 2 = `0003` and memory word 3 = `0005`.
+
+## Run it
+
+You need [Icarus Verilog](https://steveicarus.github.io/iverilog/) and `make`. [GTKWave](https://gtkwave.sourceforge.net/) is optional, for viewing waveforms. On Ubuntu or WSL:
+
+```bash
+sudo apt install iverilog make gtkwave
+```
+
+Then, in this folder:
+
+| Command | What it does |
+| --- | --- |
+| `make all` | Runs every testbench |
+| `make integration` | Runs the program on the full processor and prints every cycle |
+| `make alu`, `gpr`, `imem`, `dmem`, `aluctrl` or `ctrl` | Tests one module |
+| `make waves` | Opens the last full-processor waveform |
+| `make clean` | Deletes the build and waveform files |
+
+The program is in `test/test.prog` and the starting data is in `test/test.data`, with one 16-bit binary value on each line. If you change them, update the expected values in the testbenches too.
+
+### About the code
+
+The module outlines and testbench templates come from the course. Some of the final files were lost, so `ALU.v`, `ALU_Control.v` and `Datapath.v` were completed from earlier drafts. The ALU, data memory and control unit testbenches, the test program and the Makefile come from [starcore-secure-boot](https://github.com/Rtr5880/starcore-secure-boot), which was built on this practical. The processor gives the same results as the original.
 
 ## Strengths and limits
 
